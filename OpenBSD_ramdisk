@@ -31,17 +31,14 @@ AUTOMISC="$REV.$ARCH -fstype=tmpfs,rw,size=${SIZE}m :tmpfs"
 RAMDISK=/misc/$REV.$ARCH
 REPO=${REPO:=/home/ramdisk}
 [ -d "$REPO" ] || mkdir -p "$REPO"
-FILE=$REPO/$REV.$ARCH.tar
 
 [ "$CMD" = on ] && {
   [ -n "$STOP_CMDS" ] && $STOP_CMDS
   egrep -q "^${AUTOMISC}$" /etc/auto.misc || { echo "$AUTOMISC" >> /etc/auto.misc; systemctl restart autofs; }
-  [ -f $FILE ] && tar xpf $FILE -C / || {
-    mkdir $RAMDISK/src
-    mkdir $RAMDISK/obj
-    mkdir $RAMDISK/xenocara
-    mkdir $RAMDISK/xobj
-  }
+  mkdir $RAMDISK/src
+  mkdir $RAMDISK/obj
+  mkdir $RAMDISK/xenocara
+  mkdir $RAMDISK/xobj
   systemctl start nfs-kernel-server
   exportfs -o fsid=0,rw,async,no_subtree_check,all_squash,insecure,anonuid=0,anongid=0 ${SSH_CLIENT%% *}:$RAMDISK
   exit 0
@@ -49,8 +46,6 @@ FILE=$REPO/$REV.$ARCH.tar
 
 [ "$CMD" = off ] && {
   exportfs -u ${SSH_CLIENT%% *}:$RAMDISK
-  rm -f $RAMDISK/src/*.patch.sig
-  tar cpf $FILE $RAMDISK/* 2>/dev/null
   for i in {1..5}; do
     umount $RAMDISK 2>/dev/null && break
     sleep 2
