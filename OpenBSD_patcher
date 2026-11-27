@@ -76,7 +76,7 @@ f_patch() {
     mkdir -p $SCRIPT_DIR $SPOOL_DIR
     for PATCH in *.patch.sig; do
       awk 'sub(/^Apply by doing:/,""){f=1} /^And then/{f=0}f' $PATCH > $SCRIPT_DIR/${PATCH%%.*}.patch
-      S=$(awk '/^And then/ {f=1; next} /^Index:/ {f=0} f && /^[ \t]+/ {print}' $PATCH)
+      S=$(awk '/^And then/ {f=1; next} /^Index:/ {f=0} f && /^[ \t]+/ {sub(/^[ \t]+/, ""); print}' $PATCH)
       BUILD=$(echo "$S"|grep -E -v '^make install$|^cd /usr/xenocara|^make -f Makefile.bsd-wrapper')
       [ $(echo $BUILD | wc -c) -le 1 ] || echo "$BUILD" > $SCRIPT_DIR/${PATCH%%.*}.build
       INSTALL=$(echo "$S"|grep -E '^KK=|^cd /|^make install$'|grep -E -v '^cd /usr/xenocara')
